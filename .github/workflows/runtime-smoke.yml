@@ -30,6 +30,7 @@ on:
           - k3s
           - dual
           - flannel
+          - calico
           - gpu
           - full
 
