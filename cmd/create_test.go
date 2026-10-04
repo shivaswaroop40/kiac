@@ -219,10 +219,14 @@ func TestCreateClusterCNIPrechecksFailFast(t *testing.T) {
 		{name: "gpu rejects flannel", cfg: cluster.Config{GPUWorkers: 1}, flags: []string{"--cni=flannel"}, want: "support --cni kindnet or cilium"},
 		{name: "dual-stack rejects flannel", ipFamily: "dual", kernel: "file", flags: []string{"--cni=flannel"}, want: "does not support --cni flannel"},
 		{name: "cni names are lowercase", kernel: "file", flags: []string{"--cni=Flannel"}, want: "unknown --cni"},
-		{name: "calico fails before boot", kernel: "file", flags: []string{"--cni=calico"}, want: "calico is not bundled"},
+		{name: "calico without kernel", flags: []string{"--cni=calico"}, want: "--cni calico needs the full node kernel"},
+		{name: "config file calico without kernel", config: "cni: calico\n", want: "--cni calico needs the full node kernel"},
+		{name: "k3s rejects calico", distro: "k3s", flags: []string{"--cni=calico"}, want: "cni selection applies to --distro kubeadm only"},
+		{name: "gpu rejects calico", cfg: cluster.Config{GPUWorkers: 1}, flags: []string{"--cni=calico"}, want: "support --cni kindnet or cilium"},
+		{name: "dual-stack rejects calico", ipFamily: "dual", kernel: "file", flags: []string{"--cni=calico"}, want: "--ip-family dual does not support --cni calico yet"},
+		{name: "ipv6 rejects calico", ipFamily: "ipv6", kernel: "file", flags: []string{"--cni=calico"}, want: "--ip-family ipv6 does not support --cni calico yet"},
 		{name: "typo fails before boot", kernel: "file", flags: []string{"--cni=flanel"}, want: "unknown --cni"},
 		{name: "typo fails before the kernel download", kernel: "full", flags: []string{"--cni=flanel"}, want: "unknown --cni"},
-		{name: "calico fails before the kernel download", kernel: "full", flags: []string{"--cni=calico"}, want: "calico is not bundled"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
